@@ -241,8 +241,8 @@ const OnlineGame = ({ roomId, nick }: { roomId: string; nick: string }) => {
         <>
           {showRoomPanel && (
             <div className="room-panel">
-              <section className="glass rise-in flex w-full max-w-md flex-col gap-4 rounded-[1.75rem] p-6 text-sm">
-                <div className="flex items-center justify-between gap-2">
+              <section className="glass rise-in flex w-full min-w-0 flex-col gap-4 rounded-[1.75rem] p-5 text-sm sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
                   <span className="flex items-center gap-2 font-extrabold">
                     <span className={`status-dot ${dot}`} />
                     {label}
@@ -253,7 +253,7 @@ const OnlineGame = ({ roomId, nick }: { roomId: string; nick: string }) => {
                 </div>
 
                 <div className="flex items-center justify-between gap-3 rounded-2xl bg-white px-4 py-3">
-                  <span className="text-xs font-bold text-muted">Código da sala</span>
+                  <span className="shrink-0 text-xs font-bold text-muted">Código da sala</span>
                   <span className="room-code select-all">{roomId}</span>
                 </div>
 
@@ -263,7 +263,7 @@ const OnlineGame = ({ roomId, nick }: { roomId: string; nick: string }) => {
 
                 <div className="flex items-center gap-2">
                   <code className="min-w-0 flex-1 truncate rounded-xl bg-white px-3 py-2.5 text-xs text-plum">{link}</code>
-                  <button className="btn btn-primary px-4 py-2.5" onClick={copy}>
+                  <button className="btn btn-primary shrink-0 px-4 py-2.5" onClick={copy}>
                     {copied ? <CheckIcon weight="bold" /> : <CopyIcon weight="bold" />}
                     {copied ? 'Copiado!' : 'Copiar'}
                   </button>

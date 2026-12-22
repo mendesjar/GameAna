@@ -1497,8 +1497,11 @@ code {
   inset: 0;
   z-index: 30;
   display: grid;
-  place-items: center;
-  padding: 1rem;
+  grid-template-columns: minmax(0, 28rem);
+  justify-content: center;
+  align-items: center;
+  overflow-y: auto;
+  padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
   background: rgba(59, 34, 50, 0.25);
   backdrop-filter: blur(3px);
 }
@@ -1506,7 +1509,9 @@ code {
 .room-code {
   font-family: var(--font-pixel);
   font-size: clamp(1rem, 4vw, 1.4rem);
-  letter-spacing: 0.25em;
+  letter-spacing: 0.2em;
+  overflow-wrap: anywhere;
+  text-align: right;
   color: var(--color-rose-600);
   text-transform: uppercase;
 }
