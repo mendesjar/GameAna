@@ -7,7 +7,6 @@ export interface EndStat {
   label: string;
   value: ReactNode;
   wide?: boolean;
-  /** Anima o número de 0 até este valor. */
   countTo?: number;
 }
 

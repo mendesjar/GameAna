@@ -2,7 +2,6 @@ import { useEffect, useRef, type ReactNode } from 'react';
 
 import type { PlayerIndex } from '../game/types';
 
-/** Reaplica a animação de "pulo" sempre que `bumpKey` muda. */
 const useBump = <T extends HTMLElement>(bumpKey: unknown) => {
   const ref = useRef<T>(null);
   const first = useRef(true);

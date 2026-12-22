@@ -6,7 +6,6 @@ export interface BoardFit {
   gap: number;
 }
 
-/** Calcula colunas e tamanho das cartas para caberem na área disponível. */
 const computeFit = (count: number, W: number, H: number): BoardFit => {
   const gap = W < 500 ? 6 : 10;
   let best = { score: 0, cols: 2, w: 0 };
@@ -15,7 +14,6 @@ const computeFit = (count: number, W: number, H: number): BoardFit => {
     const byWidth = (W - gap * (cols - 1)) / cols;
     const byHeight = ((H - gap * (rows - 1)) / rows) * (3 / 4);
     const w = Math.min(byWidth, byHeight);
-    // Prefere grades sem buracos quando o tamanho é parecido.
     const score = w * (count % cols === 0 ? 1 : 0.94);
     if (score > best.score) best = { score, cols, w };
   }

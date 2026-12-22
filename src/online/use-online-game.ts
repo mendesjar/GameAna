@@ -45,7 +45,6 @@ interface Saved extends Identity {
 const PEER_PREFIX = 'jogo-da-memoria-ana-';
 const RETRY_MS = 2500;
 const MAX_BACKOFF_MS = 15000;
-/** Erros da conexão com o servidor de pareamento (não com o outro jogador). */
 const SIGNALING_ERRORS = ['network', 'server-error', 'socket-error', 'socket-closed', 'disconnected'];
 const CLIENT_KEY = 'memoria-client-id';
 
@@ -82,11 +81,6 @@ export const parseRoomCode = (input: string): string | null => {
   return code.length >= 4 && code.length <= 32 ? code : null;
 };
 
-/**
- * Sala online com PeerJS (WebRTC). Quem abre a sala primeiro registra o ID
- * `PEER_PREFIX + roomId` e vira o host, que guarda o estado oficial e repassa
- * as jogadas. O segundo a entrar é o oponente; os demais assistem.
- */
 export const useOnlineGame = (roomId: string, config: RoomConfig) => {
   const saved = useRef(loadSaved(roomId));
   const clientId = useRef(getClientId());
@@ -118,7 +112,6 @@ export const useOnlineGame = (roomId: string, config: RoomConfig) => {
       try {
         sessionStorage.setItem(storageKey(roomId), JSON.stringify({ ...nextIdentity, snapshot: next }));
       } catch {
-        // Sem sessionStorage: só perde a reconexão automática.
       }
     },
     [roomId],
@@ -137,7 +130,6 @@ export const useOnlineGame = (roomId: string, config: RoomConfig) => {
       if (conn?.open) conn.send(message);
     };
 
-    /** Troca o peer atual sem que os eventos do antigo interfiram. */
     const replacePeer = (next: Peer | null) => {
       const old = peer;
       peer = next;
@@ -152,7 +144,6 @@ export const useOnlineGame = (roomId: string, config: RoomConfig) => {
       retryTimer = setTimeout(start, delay);
     };
 
-    /** Não conseguiu nem falar com o servidor de pareamento: tenta de novo, cada vez mais devagar. */
     const signalingDown = (detail: string) => {
       if (disposed) return;
       console.warn('[online] servidor de pareamento indisponível:', detail);
@@ -162,11 +153,6 @@ export const useOnlineGame = (roomId: string, config: RoomConfig) => {
       retry(delay);
     };
 
-    /**
-     * Perdeu o servidor depois de já estar registrado: mantém o peer e as
-     * conexões com os jogadores (que não passam pelo servidor) e reconecta
-     * com o mesmo ID.
-     */
     const keepSignaling = (p: Peer) => {
       clearTimeout(reconnectTimer);
       const delay = backoff();
@@ -248,7 +234,6 @@ export const useOnlineGame = (roomId: string, config: RoomConfig) => {
               seq,
               state,
             });
-            // Espectadores já conectados também ficam sabendo do nome novo.
             if (isPlayer) audience.forEach((a) => send(a, { type: 'state', seq, state }));
             publishPresence();
           }
@@ -258,7 +243,6 @@ export const useOnlineGame = (roomId: string, config: RoomConfig) => {
               commit({ seq: msg.seq, state: msg.state });
               broadcast(msg, conn);
             } else {
-              // Jogadas simultâneas: o host decide e reenvia o estado oficial.
               const official = bump(snapshotRef.current.state);
               commit(official);
               broadcast({ type: 'state', ...official });
@@ -275,7 +259,6 @@ export const useOnlineGame = (roomId: string, config: RoomConfig) => {
         conn.on('error', () => conn.close());
       });
 
-      // Voltou a falar com o servidor depois de uma queda.
       hostPeer.on('open', () => {
         if (disposed || peer !== hostPeer) return;
         onSignalingBack();
@@ -284,8 +267,6 @@ export const useOnlineGame = (roomId: string, config: RoomConfig) => {
 
       hostPeer.on('disconnected', () => {
         if (disposed || peer !== hostPeer || hostPeer.destroyed) return;
-        // Com o oponente conectado o jogo segue normalmente; sem ele,
-        // ninguém novo consegue entrar até reconectar.
         if (!playerConn?.open) {
           setStatus('reconnecting');
           setError('Reconectando ao servidor de pareamento…');
@@ -347,7 +328,6 @@ export const useOnlineGame = (roomId: string, config: RoomConfig) => {
         if (!disposed && peer === guestPeer) onSignalingBack();
       });
 
-      // O convidado só precisa do servidor para entrar; já conectado, reconecta em silêncio.
       guestPeer.on('disconnected', () => {
         if (!disposed && peer === guestPeer && !guestPeer.destroyed) keepSignaling(guestPeer);
       });
@@ -356,7 +336,6 @@ export const useOnlineGame = (roomId: string, config: RoomConfig) => {
         if (disposed || peer !== guestPeer) return;
         if (err.type === 'peer-unavailable') retry();
         else if (SIGNALING_ERRORS.includes(err.type)) {
-          // Já conectado ao host, a queda do servidor não atrapalha o jogo.
           if (!connected) signalingDown(`${err.type}: ${err.message}`);
         } else fail(err.type, err.message);
       });
@@ -391,15 +370,11 @@ export const useOnlineGame = (roomId: string, config: RoomConfig) => {
       hostPeer.on('error', (err) => {
         if (disposed || peer !== hostPeer) return;
         if (err.type === 'unavailable-id') {
-          // Já era o host e o servidor ainda guarda o ID antigo: tenta de novo depois.
           if (registered) keepSignaling(hostPeer);
           else becomeGuest();
-        } else if (err.type === 'peer-unavailable') {
-          // Irrelevante para o host.
         } else if (SIGNALING_ERRORS.includes(err.type)) {
-          // Depois de registrado, o evento 'disconnected' cuida da reconexão.
           if (!registered) signalingDown(`${err.type}: ${err.message}`);
-        } else fail(err.type, err.message);
+        } else if (err.type !== 'peer-unavailable') fail(err.type, err.message);
       });
     }
 
@@ -425,7 +400,6 @@ export const useOnlineGame = (roomId: string, config: RoomConfig) => {
 
   return {
     room: snapshot.state,
-    /** Estado mais recente, para callbacks agendados. */
     roomRef: snapshotRef,
     update,
     me: identity.player,

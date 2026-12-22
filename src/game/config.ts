@@ -44,7 +44,6 @@ export const randomBackground = (album: AlbumKey) => {
   return `${IMAGES}/${list[Math.floor(Math.random() * list.length)]}`;
 };
 
-/* Regras dos modos solo */
 export const MATCH_POINTS = 100;
 export const COMBO_POINTS = 50;
 export const HINT_COST = 50;
@@ -53,7 +52,6 @@ export const timeLimitFor = (pairs: number) => pairs * 5 + 10;
 export const livesFor = (pairs: number) => Math.ceil(pairs / 2) + 1;
 export const previewSecondsFor = (pairs: number) => Math.min(6, 2 + Math.round(pairs / 4));
 
-/* Ritmo das animações (ms) */
 export const MATCH_DELAY = 420;
 export const MISS_DELAY = 750;
 export const MISS_SHAKE = 450;

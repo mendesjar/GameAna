@@ -32,7 +32,6 @@ import { rematch } from '../../online/room';
 import { createRoomId, useOnlineGame, type OnlineStatus } from '../../online/use-online-game';
 import { useTabAlert } from '../../online/use-tab-alert';
 
-/** Se o jogador da vez some, o outro resolve o par depois deste tempo extra. */
 const FALLBACK_RESOLVE_MS = 2500;
 
 const STATUS: Record<OnlineStatus, { label: string; dot: string }> = {
@@ -86,8 +85,6 @@ const OnlineGame = ({ roomId, nick }: { roomId: string; nick: string }) => {
   useBoardFeedback(board, { names, me });
   useTabAlert(`${room.round}-${board.moves}-${board.turn}`, myTurn && !finished && opponentJoined ? 'Sua vez! ♥' : null);
 
-  /* ---------- Jogadas ---------- */
-
   const onCardClick = (index: number) => {
     if (board.foundBy[index] !== null) {
       setGalleryPhotos([...new Set(board.deck.filter((_, i) => board.foundBy[i] !== null))]);
@@ -99,7 +96,6 @@ const OnlineGame = ({ roomId, nick }: { roomId: string; nick: string }) => {
     if (next) update({ ...room, board: next, startedAt: room.startedAt ?? Date.now() });
   };
 
-  // Quem jogou resolve o par; o outro só resolve se o primeiro sumir.
   const pendingKey = isPairPending(board) ? `${room.round}-${board.moves}` : '';
   useEffect(() => {
     if (!pendingKey || isSpectator || me === null) return;
@@ -114,8 +110,6 @@ const OnlineGame = ({ roomId, nick }: { roomId: string; nick: string }) => {
     }, delay);
     return () => clearTimeout(id);
   }, [pendingKey, isSpectator, me, roomRef, update]);
-
-  /* ---------- Fim da rodada ---------- */
 
   const recordedRound = useRef<number | null>(null);
   useEffect(() => {
@@ -151,7 +145,6 @@ const OnlineGame = ({ roomId, nick }: { roomId: string; nick: string }) => {
     return () => clearTimeout(id);
   }, [finished, room.round]);
 
-  // Avisa quando o oponente entra.
   const wasOnline = useRef(false);
   useEffect(() => {
     if (opponentOnline && !wasOnline.current && opponentJoined && !isSpectator && opponent !== null) {
@@ -161,12 +154,8 @@ const OnlineGame = ({ roomId, nick }: { roomId: string; nick: string }) => {
     wasOnline.current = opponentOnline;
   }, [opponentOnline, opponentJoined, isSpectator, opponent, names]);
 
-  /* ---------- Tempo ---------- */
-
   const now = useNow(!!room.startedAt && !finished);
   const elapsed = room.startedAt ? Math.max(0, ((room.finishedAt ?? now) - room.startedAt) / 1000) : 0;
-
-  /* ---------- Convite ---------- */
 
   const copy = async () => {
     try {
@@ -189,16 +178,12 @@ const OnlineGame = ({ roomId, nick }: { roomId: string; nick: string }) => {
   const notStarted = board.moves === 0 && matchedPairs(board) === 0 && room.round === 0;
   const showRoomPanel = !isSpectator && (!opponentJoined || (!opponentOnline && notStarted) || status === 'error');
 
-  /* ---------- Dica de rodapé ---------- */
-
   let tip: string | null = null;
   if (!finished && opponentJoined) {
     if (!opponentOnline && !isSpectator) tip = 'Oponente desconectado. Aguardando voltar…';
     else if (isSpectator) tip = `Vez de ${names[board.turn]}`;
     else tip = myTurn ? 'Sua vez!' : `Vez de ${names[board.turn]}…`;
   }
-
-  /* ---------- Modal de fim ---------- */
 
   const winner = finished ? winnerOf(board) : null;
   const endTitle =
@@ -370,7 +355,6 @@ const OnlineGame = ({ roomId, nick }: { roomId: string; nick: string }) => {
   );
 };
 
-/** Quem abre o link sem ter um nick ainda escolhe um antes de entrar. */
 const NickGate = ({ onReady }: { onReady: (nick: string) => void }) => {
   const [nick, setNick] = useState('');
   const ok = nick.trim().length > 2;

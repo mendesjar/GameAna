@@ -9,7 +9,6 @@ interface ModalProps {
   label?: string;
 }
 
-/** Sempre montado, para animar a entrada e a saída. */
 export const Modal = ({ open, onClose, children, className = '', panelClassName = '', label }: ModalProps) => {
   useEffect(() => {
     if (!open || !onClose) return;

@@ -1,5 +1,3 @@
-// Efeitos visuais imperativos: explosão de corações, textos flutuantes,
-// faixas e confete. Desenham numa camada fixa por cima de tudo.
 
 const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -79,8 +77,6 @@ const banner = (text: string, variant = '') => {
   currentBanner = div;
   removeLater(div, 1350);
 };
-
-/* ---------- Confete ---------- */
 
 interface Particle {
   x: number;

@@ -65,7 +65,6 @@ const useTitleAlert = (message: string | null) => {
   }, [message]);
 };
 
-/** Pisca o título da aba quando algo novo acontece com a aba em segundo plano. */
 export const useTabAlert = (eventKey: string, message: string | null) => {
   const hidden = useDocumentHidden();
   const [seenKey, setSeenKey] = useState(eventKey);

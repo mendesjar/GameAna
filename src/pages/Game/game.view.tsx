@@ -66,7 +66,6 @@ const LocalGame = ({ settings }: { settings: Settings }) => {
     game.flipCard(index);
   };
 
-  // Atalhos: P/Esc pausa, H pede dica.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (lightboxPhoto) return;
@@ -85,8 +84,6 @@ const LocalGame = ({ settings }: { settings: Settings }) => {
   const tip = isDuel
     ? !game.started && `${names[0]} começa!`
     : !game.started && mode !== 'coracoes' && 'Vire uma carta para começar';
-
-  /* ---------- Modal de fim ---------- */
 
   let end: { icon: ReactNode; title: string; subtitle: string; lose?: boolean; stars?: number; newRecord?: boolean; stats: EndStat[] } | null = null;
   if (result?.kind === 'duel') {

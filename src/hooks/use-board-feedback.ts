@@ -6,16 +6,10 @@ import { cardElement, Effects } from '../lib/effects';
 import { Sound } from '../lib/sound';
 
 interface Options {
-  /** Nomes dos jogadores no duelo (local ou online). */
   names?: [string, string] | null;
-  /** No online: qual jogador é este aparelho. */
   me?: PlayerIndex | null;
 }
 
-/**
- * Sons e efeitos que reagem às mudanças do tabuleiro. Funciona igual para
- * jogadas locais e para jogadas que chegam pela rede.
- */
 export const useBoardFeedback = (board: BoardState, { names = null, me = null }: Options = {}) => {
   const openCount = useRef(board.open.length);
   const lastEventId = useRef(board.lastEvent?.id ?? 0);
@@ -23,8 +17,6 @@ export const useBoardFeedback = (board: BoardState, { names = null, me = null }:
   const deck = useRef(deckKey);
 
   useEffect(() => {
-    // Novo tabuleiro (reinício/revanche): não repete efeitos antigos.
-    // Compara pelo conteúdo, porque pela rede o array sempre chega novo.
     if (deck.current !== deckKey) {
       deck.current = deckKey;
       openCount.current = board.open.length;

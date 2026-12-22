@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
 
-/** setTimeout que é cancelado ao desmontar ou ao chamar `clearAll`. */
 export const useLater = () => {
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
 

@@ -1,7 +1,6 @@
 import { createBoard } from '../game/rules';
 import type { AlbumKey, BoardState, DifficultyKey, PlayerIndex } from '../game/types';
 
-/** Estado completo de uma sala online. Vai inteiro pela rede a cada jogada. */
 export interface RoomState {
   board: BoardState;
   players: [string | null, string | null];
@@ -28,7 +27,6 @@ export const createRoom = ({ nick, album, difficulty }: RoomConfig): RoomState =
   finishedAt: null,
 });
 
-/** Nova partida na mesma sala; quem começa alterna a cada rodada. */
 export const rematch = (room: RoomState): RoomState => {
   const round = room.round + 1;
   return {

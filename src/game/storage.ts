@@ -20,7 +20,6 @@ const write = (key: string, value: unknown) => {
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {
-    // Armazenamento indisponível: o jogo segue sem salvar.
   }
 };
 

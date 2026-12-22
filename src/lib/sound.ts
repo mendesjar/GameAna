@@ -1,4 +1,3 @@
-// Efeitos sonoros sintetizados com Web Audio (sem arquivos de áudio).
 import { loadSoundEnabled, saveSoundEnabled } from '../game/storage';
 
 type Effect = 'flip' | 'match' | 'miss' | 'combo' | 'hint' | 'tick' | 'win' | 'lose' | 'join';

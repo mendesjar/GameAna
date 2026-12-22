@@ -18,12 +18,9 @@ export interface BoardEvent {
   by: PlayerIndex;
 }
 
-/** Estado puro do tabuleiro: serializável para poder ir pela rede. */
 export interface BoardState {
   deck: string[];
-  /** Quem achou cada carta (null = ainda escondida). */
   foundBy: (PlayerIndex | null)[];
-  /** Cartas viradas na jogada atual (0, 1 ou 2). */
   open: number[];
   turn: PlayerIndex;
   scores: [number, number];

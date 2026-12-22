@@ -73,7 +73,6 @@ export const RecordsModal = ({ open, onClose }: { open: boolean; onClose: () => 
   const [filter, setFilter] = useState<Filter>('all');
   const [version, setVersion] = useState(0);
 
-  // Recarrega sempre que o modal abre ou o histórico é apagado.
   const records = useMemo(() => (open ? loadRecords() : []), [open, version]);
 
   const solo = records.filter((r) => r.mode !== 'duelo');

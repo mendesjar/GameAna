@@ -43,17 +43,12 @@ export const canFlip = (state: BoardState, index: number, who: PlayerIndex) =>
   state.foundBy[index] === null &&
   !state.open.includes(index);
 
-/** Vira uma carta. Retorna null se a jogada não for válida. */
 export const flip = (state: BoardState, index: number, who: PlayerIndex): BoardState | null => {
   if (!canFlip(state, index, who)) return null;
   const open = [...state.open, index];
   return { ...state, open, moves: open.length === 2 ? state.moves + 1 : state.moves };
 };
 
-/**
- * Resolve o par virado. É determinística: os dois jogadores online chegam
- * ao mesmo estado mesmo que ambos a executem.
- */
 export const resolve = (state: BoardState, switchTurnOnMiss: boolean): BoardState => {
   if (!isPairPending(state)) return state;
   const [a, b] = state.open as [number, number];

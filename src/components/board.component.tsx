@@ -8,15 +8,12 @@ import { useFitBoard } from '../hooks/use-fit-board';
 interface BoardProps {
   board: BoardState;
   onCardClick: (index: number) => void;
-  /** Muda a cada nova partida, para refazer a animação de distribuir. */
   dealKey: string | number;
   revealAll?: boolean;
   hinted?: number[];
   paused?: boolean;
-  /** Não é a vez deste jogador (online). */
   waiting?: boolean;
   won?: boolean;
-  /** Pinta os pares do jogador 2 com outra cor. */
   twoPlayers?: boolean;
   tip?: ReactNode;
 }
@@ -40,7 +37,6 @@ export const Board = ({
   const [missing, setMissing] = useState<number[]>([]);
   const [popping, setPopping] = useState<number[]>([]);
 
-  // Cada carta voa de um ponto diferente ao distribuir.
   const origins = useMemo(
     () =>
       board.deck.map(() => ({
@@ -56,7 +52,6 @@ export const Board = ({
     return () => clearTimeout(t);
   }, [dealKey, board.deck.length]);
 
-  // Par errado: as cartas tremem antes de voltar.
   const missKey = isPairPending(board) && !isPairMatch(board) ? board.open.join('-') : '';
   useEffect(() => {
     if (!missKey) return setMissing([]);
@@ -65,7 +60,6 @@ export const Board = ({
     return () => clearTimeout(t);
   }, [missKey]);
 
-  // Par certo: as cartas dão um pulinho.
   const event = board.lastEvent;
   useEffect(() => {
     if (!event || event.kind !== 'match') return;

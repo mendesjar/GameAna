@@ -51,8 +51,6 @@ code {
   outline-offset: 3px;
 }
 
-/* ---------- Componentes compartilhados ---------- */
-
 .glass {
   background: var(--glass);
   border: 1px solid var(--glass-border);
@@ -206,7 +204,6 @@ code {
   background: var(--color-rose-50);
 }
 
-/* Selecionado: o hover só realça, sem perder o fundo (o texto é branco). */
 .segmented button[aria-checked='true']:hover {
   filter: brightness(1.06) saturate(1.05);
 }
@@ -221,8 +218,6 @@ code {
   opacity: 0.35;
   cursor: not-allowed;
 }
-
-/* ---------- Modais ---------- */
 
 .modal {
   position: fixed;
@@ -267,8 +262,6 @@ code {
   transform: none;
   opacity: 1;
 }
-
-/* ---------- Animações compartilhadas ---------- */
 
 .floating-hearts {
   position: fixed;
@@ -369,10 +362,6 @@ code {
 .bump {
   animation: bump 0.45s var(--ease-spring);
 }
-
-/* ========================================================== */
-/* Tela inicial                                               */
-/* ========================================================== */
 
 .home-bg {
   min-height: 100dvh;
@@ -593,8 +582,6 @@ code {
   }
 }
 
-/* Recordes */
-
 .stat-box {
   padding: 0.75rem 0.5rem;
   text-align: center;
@@ -667,10 +654,6 @@ code {
   background: #fed7aa;
   color: #9a3412;
 }
-
-/* ========================================================== */
-/* Jogo                                                       */
-/* ========================================================== */
 
 .game-root {
   height: 100dvh;
@@ -947,8 +930,6 @@ code {
   }
 }
 
-/* Tabuleiro */
-
 .board-wrap {
   position: relative;
   flex: 1;
@@ -997,8 +978,6 @@ code {
     transform: translate(-50%, -4px);
   }
 }
-
-/* Cartas */
 
 .card {
   position: relative;
@@ -1190,8 +1169,6 @@ code {
   }
 }
 
-/* Efeitos */
-
 .fx-layer {
   position: fixed;
   inset: 0;
@@ -1303,8 +1280,6 @@ code {
   pointer-events: none;
 }
 
-/* Memorização */
-
 .preview-overlay {
   position: fixed;
   inset: 0;
@@ -1352,8 +1327,6 @@ code {
     opacity: 0.3;
   }
 }
-
-/* Fim de jogo */
 
 .end-icon {
   display: grid;
@@ -1462,8 +1435,6 @@ code {
   grid-column: span 2;
 }
 
-/* Lightbox */
-
 .lightbox {
   z-index: 70;
   background: rgba(30, 15, 25, 0.85);
@@ -1520,8 +1491,6 @@ code {
 .lightbox-nav:hover {
   transform: translateY(-50%) scale(1.1);
 }
-
-/* Sala online */
 
 .room-panel {
   position: fixed;

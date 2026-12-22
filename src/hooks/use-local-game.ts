@@ -29,7 +29,6 @@ export type LocalResult =
 const hintsFor = (settings: Settings) =>
   settings.mode === 'duelo' ? 0 : settings.difficulty === 'mestre' ? 2 : 1;
 
-/** Toda a lógica das partidas no próprio aparelho (solo e duelo local). */
 export const useLocalGame = (settings: Settings) => {
   const { mode, album, difficulty } = settings;
   const isDuel = mode === 'duelo';
@@ -53,11 +52,8 @@ export const useLocalGame = (settings: Settings) => {
   const [result, setResult] = useState<LocalResult | null>(null);
   const [showEnd, setShowEnd] = useState(false);
 
-  // Valores atuais para callbacks agendados.
   const live = useRef({ board, score, elapsed, timeLeft, lives, result });
   live.current = { board, score, elapsed, timeLeft, lives, result };
-
-  /* ---------- Fim de jogo ---------- */
 
   const finish = useCallback(
     (won: boolean, reason = '') => {
@@ -118,8 +114,6 @@ export const useLocalGame = (settings: Settings) => {
     [settings, mode, album, difficulty, pairs, isDuel, later],
   );
 
-  /* ---------- Relógio ---------- */
-
   const running = started && !paused && !result && !previewing;
   useEffect(() => {
     if (!running) return;
@@ -136,8 +130,6 @@ export const useLocalGame = (settings: Settings) => {
     else if (timeLeft <= 10) Sound.play('tick');
   }, [timeLeft, mode, running, finish]);
 
-  /* ---------- Jogadas ---------- */
-
   const flipCard = (index: number) => {
     if (paused || result || previewing || hinted.length) return;
     const next = flip(board, index, board.turn);
@@ -146,7 +138,6 @@ export const useLocalGame = (settings: Settings) => {
     setBoard(next);
   };
 
-  // Resolve o par depois de um instante para dar tempo de ver as fotos.
   const pending = isPairPending(board);
   useEffect(() => {
     if (!pending) return;
@@ -155,7 +146,6 @@ export const useLocalGame = (settings: Settings) => {
     return () => clearTimeout(id);
   }, [pending, board.moves, isDuel]);
 
-  // Consequências de cada acerto/erro.
   const eventId = board.lastEvent?.id;
   useEffect(() => {
     const event = board.lastEvent;
@@ -183,8 +173,6 @@ export const useLocalGame = (settings: Settings) => {
     }
   }, [eventId]);
 
-  /* ---------- Dica ---------- */
-
   const takeHint = () => {
     if (hints <= 0 || pending || paused || result || previewing || hinted.length) return;
     const hidden = board.deck.map((_, i) => i).filter((i) => board.foundBy[i] === null && !board.open.includes(i));
@@ -199,8 +187,6 @@ export const useLocalGame = (settings: Settings) => {
     Sound.play('hint');
     later(() => setHinted([]), 1100);
   };
-
-  /* ---------- Memorização (modo Corações) ---------- */
 
   useEffect(() => {
     if (mode !== 'coracoes') return;
@@ -225,8 +211,6 @@ export const useLocalGame = (settings: Settings) => {
     }, dealTime);
   }, [round, mode]);
 
-  /* ---------- Pausa ---------- */
-
   const togglePause = useCallback(
     (force?: boolean) => {
       if (live.current.result || previewing) return;
@@ -242,8 +226,6 @@ export const useLocalGame = (settings: Settings) => {
     document.addEventListener('visibilitychange', onVisibility);
     return () => document.removeEventListener('visibilitychange', onVisibility);
   }, [started, togglePause]);
-
-  /* ---------- Reiniciar ---------- */
 
   const restart = () => {
     clearAll();

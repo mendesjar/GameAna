@@ -5,7 +5,6 @@ import { photoUrl } from '../game/config';
 
 interface LightboxProps {
   photos: string[];
-  /** Foto inicial; null fecha. */
   start: string | null;
   onClose: () => void;
 }
