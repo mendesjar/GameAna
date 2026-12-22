@@ -47,6 +47,16 @@ const RETRY_MS = 2500;
 const MAX_BACKOFF_MS = 15000;
 const SIGNALING_ERRORS = ['network', 'server-error', 'socket-error', 'socket-closed', 'disconnected'];
 const CLIENT_KEY = 'memoria-client-id';
+const CONNECT_TIMEOUT_MS = 15000;
+const PEER_OPTIONS = {
+  config: {
+    iceServers: [
+      { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun2.l.google.com:19302'] },
+      { urls: 'stun:stun.cloudflare.com:3478' },
+      { urls: 'stun:global.stun.twilio.com:3478' },
+    ],
+  },
+};
 
 const storageKey = (roomId: string) => `memoria-online-${roomId}`;
 
@@ -122,6 +132,7 @@ export const useOnlineGame = (roomId: string, config: RoomConfig) => {
     let peer: Peer | null = null;
     let retryTimer: ReturnType<typeof setTimeout> | undefined;
     let reconnectTimer: ReturnType<typeof setTimeout> | undefined;
+    let connectTimer: ReturnType<typeof setTimeout> | undefined;
     let failures = 0;
 
     const backoff = () => Math.min(RETRY_MS * 2 ** failures, MAX_BACKOFF_MS);
@@ -276,7 +287,7 @@ export const useOnlineGame = (roomId: string, config: RoomConfig) => {
     };
 
     const becomeGuest = () => {
-      const guestPeer = new Peer();
+      const guestPeer = new Peer(PEER_OPTIONS);
       replacePeer(guestPeer);
       let connected = false;
 
@@ -285,8 +296,15 @@ export const useOnlineGame = (roomId: string, config: RoomConfig) => {
         onSignalingBack();
         const conn = guestPeer.connect(PEER_PREFIX + roomId, { reliable: true });
         outboxRef.current = (message) => send(conn, message);
+        clearTimeout(connectTimer);
+        connectTimer = setTimeout(() => {
+          if (disposed || peer !== guestPeer || conn.open) return;
+          console.warn('[online] tempo esgotado conectando ao anfitrião');
+          retry();
+        }, CONNECT_TIMEOUT_MS);
 
         conn.on('open', () => {
+          clearTimeout(connectTimer);
           connected = true;
           const { seq, state } = snapshotRef.current;
           const { role } = identityRef.current;
@@ -358,7 +376,7 @@ export const useOnlineGame = (roomId: string, config: RoomConfig) => {
         return;
       }
 
-      const hostPeer = new Peer(PEER_PREFIX + roomId);
+      const hostPeer = new Peer(PEER_PREFIX + roomId, PEER_OPTIONS);
       replacePeer(hostPeer);
       let registered = false;
 
@@ -370,7 +388,7 @@ export const useOnlineGame = (roomId: string, config: RoomConfig) => {
       hostPeer.on('error', (err) => {
         if (disposed || peer !== hostPeer) return;
         if (err.type === 'unavailable-id') {
-          if (registered) keepSignaling(hostPeer);
+          if (registered) retry();
           else becomeGuest();
         } else if (SIGNALING_ERRORS.includes(err.type)) {
           if (!registered) signalingDown(`${err.type}: ${err.message}`);
@@ -378,9 +396,23 @@ export const useOnlineGame = (roomId: string, config: RoomConfig) => {
       });
     }
 
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible' || disposed || !peer || peer.destroyed || !peer.disconnected) return;
+      failures = 0;
+      clearTimeout(reconnectTimer);
+      try {
+        peer.reconnect();
+      } catch {
+        retry();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisible);
+
     retryTimer = setTimeout(start, 50);
     return () => {
       disposed = true;
+      document.removeEventListener('visibilitychange', onVisible);
+      clearTimeout(connectTimer);
       clearTimeout(retryTimer);
       clearTimeout(reconnectTimer);
       outboxRef.current = () => {};
